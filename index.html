@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Cadastro INSS</title>
+  <meta name="theme-color" content="#123a8f">
+  <link rel="icon" href="inss.jpeg">
+  <link rel="preload" as="image" href="inss.jpeg">
+  <style>
+    :root{
+      --bg:#eef3f9;
+      --primary:#123a8f;
+      --primary-soft:#edf3ff;
+      --text:#1e2b44;
+      --muted:#5c6b85;
+      --border:#d9e2ef;
+      --card:#ffffff;
+      --danger:#c73b3b;
+      --danger-soft:#fff0f0;
+      --success:#17663a;
+      --success-soft:#edf9f1;
+      --shadow:0 18px 44px rgba(21, 42, 90, .10);
+      --radius-xl:24px;
+      --radius-lg:18px;
+      --radius-md:14px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    body{
+      margin:0;
+      min-height:100dvh;
+      padding:16px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color:var(--text);
+      -webkit-tap-highlight-color:transparent;
+      background:linear-gradient(180deg, #f3f6fb, var(--bg));
+    }
+
+    .app-shell{
+      width:min(100%, 520px);
+      min-height:calc(100dvh - 32px);
+      margin:0 auto;
+    }
+
+    .content{
+      min-height:calc(100dvh - 32px);
+      background:var(--card);
+      border:1px solid rgba(18,58,143,.07);
+      border-radius:var(--radius-xl);
+      box-shadow:var(--shadow);
+      padding:calc(18px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
+      animation:fadeUp .28s ease-out both;
+    }
+
+    .app-header{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:18px;
+    }
+
+    .app-logo{
+      width:60px;
+      height:60px;
+      border-radius:16px;
+      overflow:hidden;
+      background:#f4f7fd;
+      border:1px solid #dde6f3;
+      flex:none;
+    }
+
+    .app-logo img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .app-title{
+      min-width:0;
+    }
+
+    .app-title h1{
+      margin:0;
+      font-size:22px;
+      line-height:1.1;
+    }
+
+    .app-title p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .topbar h2{
+      margin:0 0 4px;
+      font-size:18px;
+      line-height:1.1;
+    }
+
+    .topbar p{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    .save-meta{
+      flex:none;
+      padding:10px 12px;
+      border-radius:14px;
+      background:#f6f9ff;
+      border:1px solid #e0e9fb;
+      text-align:right;
+    }
+
+    .save-meta small{
+      display:block;
+      color:#5971a5;
+      font-size:11px;
+      margin-bottom:4px;
+    }
+
+    .save-meta strong{
+      display:block;
+      font-size:12px;
+      line-height:1.5;
+      color:var(--primary);
+    }
+
+    .section-card{
+      padding:18px;
+      border-radius:20px;
+      border:1px solid #e3eaf5;
+      background:#fbfcff;
+    }
+
+    .feedback{
+      display:none;
+      padding:14px 16px;
+      margin-bottom:16px;
+      border-radius:16px;
+      border:1px solid transparent;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .feedback.show{
+      display:block;
+      animation:fadeUp .2s ease-out both;
+    }
+
+    .feedback.success{
+      background:var(--success-soft);
+      border-color:#cfe8d8;
+      color:var(--success);
+    }
+
+    .feedback.error{
+      background:var(--danger-soft);
+      border-color:#f2d0d0;
+      color:var(--danger);
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .field.full{
+      grid-column:1 / -1;
+    }
+
+    label{
+      font-size:13px;
+      font-weight:700;
+      color:#34415d;
+    }
+
+    .input{
+      width:100%;
+      min-height:54px;
+      padding:15px 16px;
+      border:1px solid var(--border);
+      border-radius:var(--radius-md);
+      background:#fbfcff;
+      color:var(--text);
+      font-size:16px;
+      outline:none;
+      transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+      appearance:none;
+      -webkit-appearance:none;
+    }
+
+    .input::placeholder{
+      color:#8b99b2;
+    }
+
+    .input:focus{
+      background:#ffffff;
+      border-color:#7b9ce5;
+      box-shadow:0 0 0 4px rgba(18,58,143,.08);
+    }
+
+    .input.invalid{
+      border-color:#df8c8c;
+      background:#fffafa;
+    }
+
+    .field-hint{
+      display:none;
+    }
+
+    .field-error{
+      display:none;
+      font-size:12px;
+      color:var(--danger);
+      min-height:16px;
+    }
+
+    .field-error.show{
+      display:block;
+    }
+
+    .actions{
+      position:sticky;
+      bottom:0;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:20px;
+      padding:14px 0 calc(4px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.92) 18%, #ffffff 50%);
+      backdrop-filter:blur(4px);
+    }
+
+    .btn{
+      min-width:0;
+      min-height:54px;
+      border:none;
+      border-radius:16px;
+      padding:14px 18px;
+      font-size:16px;
+      font-weight:700;
+      cursor:pointer;
+      transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+    }
+
+    .btn:hover{
+      transform:translateY(-1px);
+    }
+
+    .btn:active{
+      transform:translateY(1px);
+    }
+
+    .btn-secondary{
+      background:#eff3f9;
+      color:#455877;
+      box-shadow:inset 0 0 0 1px #d5dfef;
+    }
+
+    .btn-primary{
+      background:var(--primary);
+      color:#ffffff;
+      box-shadow:0 12px 24px rgba(18,58,143,.18);
+    }
+
+    .summary{
+      margin-top:18px;
+      padding:18px;
+      border-radius:20px;
+      background:#ffffff;
+      border:1px solid #e4ebf5;
+    }
+
+    .summary-header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:14px;
+    }
+
+    .summary-header h3{
+      margin:0 0 4px;
+      font-size:17px;
+    }
+
+    .summary-header p{
+      margin:0;
+      font-size:12px;
+      line-height:1.4;
+      color:var(--muted);
+    }
+
+    .summary-status{
+      color:#70819f;
+      font-size:12px;
+      text-align:right;
+    }
+
+    .summary-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    .summary-item{
+      padding:12px 14px;
+      border-radius:14px;
+      background:#f9fbff;
+      border:1px solid #e6edf7;
+      min-height:0;
+    }
+
+    .summary-item small{
+      display:block;
+      margin-bottom:6px;
+      color:#7f8ca7;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+
+    .summary-item strong{
+      font-size:14px;
+      line-height:1.5;
+      color:#22324e;
+      word-break:break-word;
+    }
+
+    .summary-empty{
+      padding:16px;
+      border-radius:14px;
+      border:1px dashed #cdd9eb;
+      background:#ffffff;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    @keyframes fadeUp{
+      from{opacity:0; transform:translateY(14px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+
+    @media (max-width: 420px){
+      body{
+        padding:0;
+      }
+
+      .app-shell,
+      .content{
+        width:100%;
+        min-height:100dvh;
+        border-radius:0;
+      }
+
+      .content{
+        padding:calc(18px + env(safe-area-inset-top)) 14px calc(108px + env(safe-area-inset-bottom));
+        border:none;
+        box-shadow:none;
+      }
+
+      .actions{
+        grid-template-columns:1fr;
+      }
+
+      .btn{
+        width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" role="application" aria-label="Cadastro do INSS">
+    <main class="content">
+      <header class="app-header">
+        <div class="app-logo">
+          <img src="inss.jpeg" alt="Logo do INSS">
+        </div>
+        <div class="app-title">
+          <h1>Cadastro INSS</h1>
+          <p>Atualizacao cadastral do beneficiario.</p>
+        </div>
+      </header>
+
+      <div class="topbar">
+        <div>
+          <h2>Dados do beneficiario</h2>
+          <p>Preencha os campos e salve os dados neste aparelho.</p>
+        </div>
+        <div class="save-meta">
+          <small>Ultimo salvamento</small>
+          <strong id="updatedAt">Nenhum registro salvo</strong>
+        </div>
+      </div>
+
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+
+      <form id="cadastroForm" class="section-card" novalidate>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="nome">Nome completo</label>
+            <input id="nome" name="nome" class="input" type="text" placeholder="Digite o nome completo" autocomplete="name">
+            <div class="field-hint"></div>
+            <div class="field-error" id="nomeError"></div>
+          </div>
+
+          <div class="field">
+            <label for="cpf">CPF</label>
+            <input id="cpf" name="cpf" class="input" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+            <div class="field-hint"></div>
+            <div class="field-error" id="cpfError"></div>
+          </div>
+
+          <div class="field">
+            <label for="nascimento">Data de nascimento</label>
+            <input id="nascimento" name="nascimento" class="input" type="date">
+            <div class="field-hint"></div>
+            <div class="field-error" id="nascimentoError"></div>
+          </div>
+
+          <div class="field">
+            <label for="telefone">Telefone</label>
+            <input id="telefone" name="telefone" class="input" type="text" inputmode="tel" placeholder="(00) 00000-0000" maxlength="15">
+            <div class="field-hint"></div>
+            <div class="field-error" id="telefoneError"></div>
+          </div>
+
+          <div class="field">
+            <label for="beneficio">Tipo de beneficio</label>
+            <select id="beneficio" name="beneficio" class="input">
+              <option value="">Selecione</option>
+              <option value="Aposentadoria">Aposentadoria</option>
+              <option value="Pensao">Pensao</option>
+              <option value="Auxilio-doenca">Auxilio-doenca</option>
+              <option value="BPC/LOAS">BPC/LOAS</option>
+              <option value="Outro">Outro</option>
+            </select>
+            <div class="field-hint"></div>
+            <div class="field-error" id="beneficioError"></div>
+          </div>
+
+          <div class="field full">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" class="input" type="email" placeholder="voce@exemplo.com" autocomplete="email">
+            <div class="field-hint"></div>
+            <div class="field-error" id="emailError"></div>
+          </div>
+
+          <div class="field full">
+            <label for="endereco">Endereco</label>
+            <input id="endereco" name="endereco" class="input" type="text" placeholder="Rua, numero e bairro" autocomplete="street-address">
+            <div class="field-hint"></div>
+            <div class="field-error" id="enderecoError"></div>
+          </div>
+
+          <div class="field">
+            <label for="cidade">Cidade</label>
+            <input id="cidade" name="cidade" class="input" type="text" placeholder="Sua cidade">
+            <div class="field-hint"></div>
+            <div class="field-error" id="cidadeError"></div>
+          </div>
+
+          <div class="field">
+            <label for="cep">CEP</label>
+            <input id="cep" name="cep" class="input" type="text" inputmode="numeric" placeholder="00000-000" maxlength="9">
+            <div class="field-hint"></div>
+            <div class="field-error" id="cepError"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="limparBtn" class="btn btn-secondary">Limpar dados</button>
+          <button type="submit" id="salvarBtn" class="btn btn-primary">Salvar cadastro</button>
+        </div>
+      </form>
+
+      <section class="summary" aria-labelledby="resumoTitulo">
+        <div class="summary-header">
+          <div>
+            <h3 id="resumoTitulo">Resumo salvo</h3>
+            <p>Dados armazenados neste aparelho.</p>
+          </div>
+          <div class="summary-status" id="summaryStatus">Nenhum registro carregado</div>
+        </div>
+        <div id="summaryContent" class="summary-empty">Nenhum dado salvo neste dispositivo.</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const storageKey = "inss-cadastro-app";
+    const form = document.getElementById("cadastroForm");
+    const feedback = document.getElementById("feedback");
+    const updatedAt = document.getElementById("updatedAt");
+    const summaryStatus = document.getElementById("summaryStatus");
+    const summaryContent = document.getElementById("summaryContent");
+    const limparBtn = document.getElementById("limparBtn");
+
+    const fields = {
+      nome: document.getElementById("nome"),
+      cpf: document.getElementById("cpf"),
+      nascimento: document.getElementById("nascimento"),
+      telefone: document.getElementById("telefone"),
+      beneficio: document.getElementById("beneficio"),
+      email: document.getElementById("email"),
+      endereco: document.getElementById("endereco"),
+      cidade: document.getElementById("cidade"),
+      cep: document.getElementById("cep")
+    };
+
+    const errors = {
+      nome: document.getElementById("nomeError"),
+      cpf: document.getElementById("cpfError"),
+      nascimento: document.getElementById("nascimentoError"),
+      telefone: document.getElementById("telefoneError"),
+      beneficio: document.getElementById("beneficioError"),
+      email: document.getElementById("emailError"),
+      endereco: document.getElementById("enderecoError"),
+      cidade: document.getElementById("cidadeError"),
+      cep: document.getElementById("cepError")
+    };
+
+    function onlyDigits(value) {
+      return value.replace(/\D+/g, "");
+    }
+
+    function formatCpf(value) {
+      const digits = onlyDigits(value).slice(0, 11);
+      return digits
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    }
+
+    function formatPhone(value) {
+      const digits = onlyDigits(value).slice(0, 11);
+      if (digits.length <= 10) {
+        return digits
+          .replace(/(\d{2})(\d)/, "($1) $2")
+          .replace(/(\d{4})(\d)/, "$1-$2");
+      }
+      return digits
+        .replace(/(\d{2})(\d)/, "($1) $2")
+        .replace(/(\d{5})(\d)/, "$1-$2");
+    }
+
+    function formatCep(value) {
+      const digits = onlyDigits(value).slice(0, 8);
+      return digits.replace(/(\d{5})(\d)/, "$1-$2");
+    }
+
+    function showFeedback(message, type) {
+      feedback.textContent = message;
+      feedback.className = "feedback show " + type;
+    }
+
+    function clearFeedback() {
+      feedback.className = "feedback";
+      feedback.textContent = "";
+    }
+
+    function getFormData() {
+      return {
+        nome: fields.nome.value.trim(),
+        cpf: fields.cpf.value.trim(),
+        nascimento: fields.nascimento.value,
+        telefone: fields.telefone.value.trim(),
+        beneficio: fields.beneficio.value,
+        email: fields.email.value.trim(),
+        endereco: fields.endereco.value.trim(),
+        cidade: fields.cidade.value.trim(),
+        cep: fields.cep.value.trim()
+      };
+    }
+
+    function formatDate(value) {
+      if (!value) return "-";
+      return new Date(value + "T12:00:00").toLocaleDateString("pt-BR");
+    }
+
+    function fieldRules(name, value) {
+      const digits = onlyDigits(value);
+
+      switch (name) {
+        case "nome":
+          if (!value) return "Informe o nome completo.";
+          if (value.length < 6) return "Digite um nome mais completo.";
+          return "";
+        case "cpf":
+          if (!digits) return "Informe o CPF.";
+          if (digits.length !== 11) return "O CPF deve conter 11 numeros.";
+          return "";
+        case "nascimento":
+          if (!value) return "Informe a data de nascimento.";
+          return "";
+        case "telefone":
+          if (!digits) return "Informe o telefone.";
+          if (digits.length < 10 || digits.length > 11) return "Informe um telefone com DDD valido.";
+          return "";
+        case "beneficio":
+          if (!value) return "Selecione o tipo de beneficio.";
+          return "";
+        case "email":
+          if (!value) return "Informe o e-mail.";
+          if (!fields.email.checkValidity()) return "Informe um e-mail valido.";
+          return "";
+        case "endereco":
+          if (!value) return "Informe o endereco.";
+          if (value.length < 8) return "Digite um endereco mais completo.";
+          return "";
+        case "cidade":
+          if (!value) return "Informe a cidade.";
+          return "";
+        case "cep":
+          if (!digits) return "Informe o CEP.";
+          if (digits.length !== 8) return "O CEP deve conter 8 numeros.";
+          return "";
+        default:
+          return "";
+      }
+    }
+
+    function setFieldState(name, message) {
+      const input = fields[name];
+      const error = errors[name];
+      input.classList.toggle("invalid", Boolean(message));
+      error.textContent = message;
+      error.classList.toggle("show", Boolean(message));
+    }
+
+    function validateField(name) {
+      const value = fields[name].value.trim();
+      const message = fieldRules(name, value);
+      setFieldState(name, message);
+      return !message;
+    }
+
+    function validateForm() {
+      return Object.keys(fields).every(validateField);
+    }
+
+    function buildSummaryItem(label, value) {
+      return `
+        <div class="summary-item">
+          <small>${label}</small>
+          <strong>${value || "-"}</strong>
+        </div>
+      `;
+    }
+
+    function renderSummary(data) {
+      const hasData = Object.values(data).some(Boolean);
+
+      if (!hasData) {
+        summaryContent.className = "summary-empty";
+        summaryContent.textContent = "Nenhum dado salvo neste dispositivo.";
+        summaryStatus.textContent = "Nenhum registro carregado";
+        return;
+      }
+
+      summaryContent.className = "summary-grid";
+      summaryContent.innerHTML = [
+        buildSummaryItem("Nome", data.nome),
+        buildSummaryItem("CPF", data.cpf),
+        buildSummaryItem("Nascimento", formatDate(data.nascimento)),
+        buildSummaryItem("Telefone", data.telefone),
+        buildSummaryItem("Beneficio", data.beneficio),
+        buildSummaryItem("E-mail", data.email),
+        buildSummaryItem("Endereco", data.endereco),
+        buildSummaryItem("Cidade / CEP", [data.cidade, data.cep].filter(Boolean).join(" - "))
+      ].join("");
+
+      summaryStatus.textContent = data.savedAt
+        ? "Atualizado em " + new Date(data.savedAt).toLocaleString("pt-BR")
+        : "Resumo preparado";
+    }
+
+    function updateMeta(savedAt) {
+      updatedAt.textContent = savedAt
+        ? new Date(savedAt).toLocaleString("pt-BR")
+        : "Nenhum registro salvo";
+    }
+
+    function saveData() {
+      clearFeedback();
+      if (!validateForm()) {
+        showFeedback("Revise os campos destacados antes de salvar.", "error");
+        return;
+      }
+
+      const payload = {
+        ...getFormData(),
+        savedAt: new Date().toISOString()
+      };
+
+      localStorage.setItem(storageKey, JSON.stringify(payload));
+      renderSummary(payload);
+      updateMeta(payload.savedAt);
+      showFeedback("Cadastro salvo com sucesso neste dispositivo.", "success");
+    }
+
+    function loadSavedData() {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) {
+        renderSummary({});
+        updateMeta("");
+        return;
+      }
+
+      try {
+        const data = JSON.parse(raw);
+        Object.keys(fields).forEach((key) => {
+          fields[key].value = data[key] || "";
+          setFieldState(key, "");
+        });
+        renderSummary(data);
+        updateMeta(data.savedAt);
+        showFeedback("Dados carregados do armazenamento local.", "success");
+      } catch (error) {
+        localStorage.removeItem(storageKey);
+        renderSummary({});
+        updateMeta("");
+      }
+    }
+
+    fields.cpf.addEventListener("input", () => {
+      fields.cpf.value = formatCpf(fields.cpf.value);
+      if (errors.cpf.textContent) validateField("cpf");
+    });
+
+    fields.telefone.addEventListener("input", () => {
+      fields.telefone.value = formatPhone(fields.telefone.value);
+      if (errors.telefone.textContent) validateField("telefone");
+    });
+
+    fields.cep.addEventListener("input", () => {
+      fields.cep.value = formatCep(fields.cep.value);
+      if (errors.cep.textContent) validateField("cep");
+    });
+
+    Object.keys(fields).forEach((name) => {
+      fields[name].addEventListener("blur", () => validateField(name));
+      fields[name].addEventListener("input", () => {
+        if (errors[name].textContent) validateField(name);
+      });
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveData();
+    });
+
+    limparBtn.addEventListener("click", () => {
+      form.reset();
+      localStorage.removeItem(storageKey);
+      clearFeedback();
+      Object.keys(fields).forEach((name) => setFieldState(name, ""));
+      renderSummary({});
+      updateMeta("");
+      showFeedback("Dados removidos deste dispositivo.", "success");
+    });
+
+    renderSummary({});
+    updateMeta("");
+    loadSavedData();
+  </script>
+</body>
+</html>
+
